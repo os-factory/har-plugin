@@ -1,0 +1,46 @@
+{
+  "id": "example",
+  "verificationStages": ["example-check"],
+  "stages": [
+    {
+      "id": "example-check",
+      "kind": "test",
+      "description": "Example HAR plugin stage — replace with your real check",
+      "script": "stages/example-check.sh",
+      "requiresAgentId": true,
+      "artifacts": [
+        {
+          "path": ".har/artifacts/example-check",
+          "kind": "directory",
+          "description": "Example stage artifacts (logs, reports)"
+        }
+      ]
+    }
+  ],
+  "files": [
+    {
+      "src": ".har/stages/example-check.sh",
+      "dest": ".har/stages/example-check.sh",
+      "executable": true
+    },
+    {
+      "src": ".har/stages/EXAMPLE.md",
+      "dest": ".har/stages/EXAMPLE.md"
+    }
+  ],
+  "optionalFiles": [
+    {
+      "src": ".github/workflows/example.yml",
+      "dest": ".github/workflows/example.yml",
+      "skipFlag": "skipCi"
+    }
+  ],
+  "nextSteps": [
+    "Replace the TODO in .har/stages/example-check.sh with your real check",
+    "./.har/launch.sh 1",
+    "./.har/stages/example-check.sh 1",
+    "Inspect .har/artifacts/example-check/",
+    "Read .har/stages/EXAMPLE.md (and docs/AUTHORING.md in the plugin package)"
+  ],
+  "docsPath": ".har/stages/EXAMPLE.md"
+}

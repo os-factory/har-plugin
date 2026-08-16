@@ -1,0 +1,40 @@
+{
+  "name": "@osfactory/har-plugin",
+  "version": "0.1.0",
+  "description": "Boilerplate for authoring HAR verification plugins — installable via path, npm, or git",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "har",
+    "har-plugin",
+    "verification",
+    "coding-agents",
+    "osfactory"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/os-factory/har-plugin.git"
+  },
+  "bugs": {
+    "url": "https://github.com/os-factory/har-plugin/issues"
+  },
+  "homepage": "https://github.com/os-factory/har-plugin#readme",
+  "files": [
+    "template.manifest.json",
+    ".har/**/*",
+    ".github/workflows/example.yml",
+    "LICENSE",
+    "README.md",
+    "docs/**/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check-manifest": "node scripts/check-manifest.mjs",
+    "prepublishOnly": "npm run check-manifest"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

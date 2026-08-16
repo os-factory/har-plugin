@@ -1,0 +1,21 @@
+# Example CI workflow (optional)
+
+# Copied into consuming repos unless `har env add-plugin … --skip-ci`.
+# Replace with your tool's official GitHub Actions recipe.
+
+name: example-check
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  example:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Placeholder
+        run: |
+          echo "Replace this workflow with your real CI recipe."
+          echo "Local agent verification uses .har/stages/example-check.sh — keep both."
