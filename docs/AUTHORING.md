@@ -22,7 +22,8 @@ Agents never call your tool by name — they only run **stages**.
 | **Stage** | Runtime check registered in `.har/stages.json` |
 | **Profile** | How the environment was scaffolded (`default` / `cli` / `ios`) — independent of your plugin |
 
-Official guide: [Plugins](https://harproject.dev/docs/guides/plugins/#publish-your-own-plugin).
+Official guide: [Plugins](https://harproject.dev/docs/guides/plugins/#publish-your-own-plugin).  
+When to ship a plugin vs a custom stage (with Semgrep / Playwright examples): [AGENTS.md](../AGENTS.md).
 
 ## Checklist
 

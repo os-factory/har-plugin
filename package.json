@@ -25,6 +25,8 @@
     ".github/workflows/example.yml",
     "LICENSE",
     "README.md",
+    "AGENTS.md",
+    "CLAUDE.md",
     "docs/**/*"
   ],
   "engines": {

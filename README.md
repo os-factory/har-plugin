@@ -15,6 +15,7 @@ har env add-plugin @osfactory/har-plugin --skip-ci
 har env add-plugin /path/to/har-plugin --skip-ci
 ```
 
+**For coding agents:** [AGENTS.md](./AGENTS.md) (what fits a plugin + how to build one) · [CLAUDE.md](./CLAUDE.md)  
 **Full authoring guide:** [docs/AUTHORING.md](./docs/AUTHORING.md)  
 **HAR plugins docs:** https://harproject.dev/docs/guides/plugins/#publish-your-own-plugin
 
@@ -47,6 +48,8 @@ config, optional CI) and registers generic stage kinds (`test`, `verify`, …).
 
 ```text
 har-plugin/
+├── AGENTS.md                 # agent guide — fit, examples, checklist
+├── CLAUDE.md                 # points agents at AGENTS.md
 ├── package.json              # npm identity (@osfactory/har-plugin)
 ├── template.manifest.json    # required — what add-plugin applies
 ├── .har/stages/
