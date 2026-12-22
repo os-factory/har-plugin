@@ -1,0 +1,31 @@
+{
+  "profile": "cli",
+  "cases": [
+    { "kind": "pass", "name": "every JSON file parses",
+      "expect": { "exit": 0, "status": "pass", "match": ["\"invalid_count\": 0", "JSON files parse"] } },
+    { "kind": "fail", "name": "a new file that does not parse fails and is named",
+      "setup": "printf '{ \"name\": ' > config/broken.json",
+      "expect": { "exit": 1, "status": "fail", "match": ["\"invalid_count\": 1", "config/broken\\.json"] } },
+    { "kind": "pass", "name": "a gitignored file is not checked",
+      "setup": "mkdir -p tmp && printf '{' > tmp/scratch.json",
+      "expect": { "exit": 0, "status": "pass", "match": ["\"invalid_count\": 0"] } },
+    { "kind": "pass", "name": "HARNESS_EXAMPLE_PATHS limits the check to those folders",
+      "setup": "printf '{' > config/broken.json",
+      "env": { "HARNESS_EXAMPLE_PATHS": "data" },
+      "expect": { "exit": 0, "status": "pass", "match": ["\"files_checked\": 1", "\"invalid_count\": 0"] } },
+    { "kind": "fail", "name": "a HARNESS_EXAMPLE_PATHS entry that does not exist is refused",
+      "env": { "HARNESS_EXAMPLE_PATHS": "nope" },
+      "expect": { "exit": 1, "status": "error", "match": ["HARNESS_EXAMPLE_PATHS entry 'nope' not found"] } },
+    { "kind": "pass", "name": "HARNESS_EXAMPLE_MODE=report lists the bad file without failing",
+      "setup": "printf '{' > config/broken.json",
+      "env": { "HARNESS_EXAMPLE_MODE": "report" },
+      "expect": { "exit": 0, "status": "pass", "match": ["\"invalid_count\": 1", "report only"] } },
+    { "kind": "fail", "name": "an unknown HARNESS_EXAMPLE_MODE is refused",
+      "env": { "HARNESS_EXAMPLE_MODE": "strict" },
+      "expect": { "exit": 1, "status": "error", "match": ["HARNESS_EXAMPLE_MODE must be fail or report"] } },
+    { "kind": "tool-missing", "name": "no jq",
+      "run": "direct",
+      "env": { "HARNESS_EXAMPLE_BIN": "/nonexistent/jq" },
+      "expect": { "exit": 1, "status": "error", "match": ["jq not found", "brew install jq"] } }
+  ]
+}

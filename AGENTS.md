@@ -1,6 +1,6 @@
 # Agent guide — authoring a HAR plugin
 
-This repository is the **boilerplate** for HAR verification plugins. Coding agents
+This repository is the **template** for HAR verification plugins. Coding agents
 working here should turn the example into a real, installable plugin — or help a
 human do the same.
 
@@ -97,49 +97,57 @@ stable if you ever swap tools.
 
 ## How to create a plugin (agent checklist)
 
-Work **in this package root** (or a fork created from the GitHub template).
+Work **in this package root** (or a repository made from the GitHub template).
 
-1. **Read** [docs/AUTHORING.md](./docs/AUTHORING.md) and the example
-   `.har/stages/example-check.sh` + `template.manifest.json`.
-2. **Rename** placeholders (`example` → your plugin id, `example-check` → stage id,
-   `@osfactory/har-plugin` → your npm name). Update `package.json` and README.
-3. **Implement** the stage script:
-   - `set -euo pipefail`; validate agent id; source harness env + `agent-slot.sh`
-   - Portable timing (`now_ms`) — no GNU-only `date +%s%3N`, no `mapfile`
-   - Artifacts under `.har/artifacts/<stage-id>/` on the **main** checkout
-   - **stdout** = one JSON result; **stderr** = progress; exit code = tool status
-4. **Fill** `template.manifest.json` (`stages`, `verificationStages`, `files`,
-   `docsPath`, optional CI via `optionalFiles` + `skipFlag: skipCi`, optional
-   `merge.package.json`).
-5. **Validate:** `npm run check-manifest`, then on a scratch repo:
+1. **Read** [docs/AUTHORING.md](./docs/AUTHORING.md), then the example:
+   `.har/stages/example-check.sh`, `template.manifest.json` and `samples/`.
+2. **Rename** placeholders (`example` to your plugin id, `example-check` to the stage id,
+   `HARNESS_EXAMPLE_*` to `HARNESS_<ID>_*`, `@osfactory/har-plugin` to your npm name).
+   Update `package.json` and the README.
+3. **Implement** the stage script against HAR's stage environment:
+   - `WORK_DIR`, `ENV_FILE`, `AGENT_ID` and `HAR_HARNESS_DIR` come from the runner, with
+     `harness.env` and the slot env already sourced. Never source `.har/agent-slot.sh`
+     or call `.har/*.sh` entry points: HAR 1.0 retired them.
+   - Portable bash: no `mapfile`, `readarray`, `declare -A` or GNU-only `date +%s%3N`.
+   - Artifacts under `.har/artifacts/<stage-id>/`.
+   - **stdout** = one JSON result; **stderr** = progress; exit code = the real status.
+   - A missing tool is status `error` with how to install it.
+4. **Fill** `template.manifest.json`: `stages` (each with a `tier`), `verificationStages`,
+   `files`, `docsPath`, `nextSteps`, and `settings` for every `HARNESS_*` key the plugin
+   reads. Optional: CI via `optionalFiles` + `skipFlag: skipCi`, `sessionNotes`,
+   `merge.package.json`.
+5. **Write samples** in `samples/`: a fixture repo and cases, at least one `pass`, one
+   `fail` and one `tool-missing`, each asserting the reason with `expect.match`.
+6. **Validate:** `npm run check-manifest`, then HAR's plugin-ready pipeline:
 
    ```bash
-   har env init --profile cli --yes
-   har env add-plugin /absolute/path/to/this/package --skip-ci
-   ./.har/launch.sh 1
-   ./.har/stages/<stage-id>.sh 1
+   git clone https://github.com/os-factory/har && cd har && npm ci && npm run build
+   scripts/plugin-ready.sh --path /absolute/path/to/this/package
    ```
 
-6. **Document** for adopters in `.har/stages/<TOOL>.md` (copied into their repo).
-7. **Distribute:** npm, `github:org/repo`, path, or PR into upstream HAR
-   `src/templates/plugins/<id>/` so it appears in `har env add-plugin --list`.
+   Then break the stage on purpose and check that plugin-ready fails.
+7. **Document** for adopters in `.har/stages/<TOOL>.md` (copied into their repo).
+8. **Distribute:** npm, `github:org/repo`, a path, or a PR into upstream HAR so it
+   appears in `har env add-plugin --list`.
 
-Do **not** change HAR core for a normal plugin. Do **not** invent MCP tools.
+Do **not** change HAR core for a normal plugin. Do **not** invent MCP tools. A plugin
+only produces evidence: its stage, `nextSteps` and `sessionNotes` never commit, push,
+comment on a PR or ticket, call a model API, or ask the agent to.
 
 ---
 
 ## Definition of done
 
-- [ ] Manifest passes `npm run check-manifest`
-- [ ] Stage passes (or fails for the right reason) on a real harness slot
-- [ ] Artifacts land where declared; docsPath exists under `.har/`
-- [ ] README states install command, requirements (binaries, tokens), and `--skip-ci`
-- [ ] No stack-specific agent tool API — only stages
+- [ ] `npm run check-manifest` passes
+- [ ] HAR's plugin-ready pipeline passes on the plugin (`.github/workflows/plugin-ready.yml` is green)
+- [ ] The stage fails when you break it on purpose
+- [ ] Every `HARNESS_*` key the plugin reads is in `settings`
+- [ ] README states the install command, requirements (binaries, tokens) and `--with-ci`
+- [ ] No stack-specific agent tool API: only stages
 
 ## Related
 
 - [README.md](./README.md) — package overview
 - [docs/AUTHORING.md](./docs/AUTHORING.md) — detailed rename / manifest / publish
 - [HAR plugins guide](https://harproject.dev/docs/guides/plugins/)
-- [Plugin marketplace](https://harproject.dev/plugins/)
 - [Custom stages](https://harproject.dev/docs/guides/stages/) — when a plugin is overkill

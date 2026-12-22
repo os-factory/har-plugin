@@ -1,7 +1,6 @@
-# Example CI workflow (optional)
-
-# Copied into consuming repos unless `har env add-plugin … --skip-ci`.
-# Replace with your tool's official GitHub Actions recipe.
+# Optional CI for the example plugin. HAR copies it into a repo only with
+# `har env add-plugin <spec> --with-ci`. Replace it with your tool's CI recipe.
+# In the plugin's own repository it also checks the plugin's JSON files.
 
 name: example-check
 
@@ -15,7 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Placeholder
+      - name: Every JSON file parses
         run: |
-          echo "Replace this workflow with your real CI recipe."
-          echo "Local agent verification uses .har/stages/example-check.sh — keep both."
+          status=0
+          while IFS= read -r file; do
+            jq empty "$file" || { echo "invalid JSON: $file"; status=1; }
+          done < <(git ls-files -- '*.json')
+          exit "$status"
