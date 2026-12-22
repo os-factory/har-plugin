@@ -5,14 +5,19 @@
     {
       "id": "example-check",
       "kind": "test",
-      "description": "Example HAR plugin stage — replace with your real check",
+      "description": "Example check: every JSON file in the change parses (jq). Replace with your real check",
       "script": "stages/example-check.sh",
       "requiresAgentId": true,
+      "tier": "quick",
       "artifacts": [
         {
           "path": ".har/artifacts/example-check",
           "kind": "directory",
-          "description": "Example stage artifacts (logs, reports)"
+          "description": "The check's report and jq log"
+        },
+        {
+          "path": ".har/artifacts/example-check/report.json",
+          "kind": "report"
         }
       ]
     }
@@ -36,11 +41,16 @@
     }
   ],
   "nextSteps": [
-    "Replace the TODO in .har/stages/example-check.sh with your real check",
-    "./.har/launch.sh 1",
-    "./.har/stages/example-check.sh 1",
-    "Inspect .har/artifacts/example-check/",
-    "Read .har/stages/EXAMPLE.md (and docs/AUTHORING.md in the plugin package)"
+    "Install jq (brew install jq, apt-get install jq), or set HARNESS_EXAMPLE_BIN in .har/harness.env",
+    "har env launch 1",
+    "har env run-stage 1 example-check",
+    "Open .har/artifacts/example-check/report.json for the files that do not parse",
+    "Read .har/stages/EXAMPLE.md for the settings"
   ],
-  "docsPath": ".har/stages/EXAMPLE.md"
+  "docsPath": ".har/stages/EXAMPLE.md",
+  "settings": [
+    "HARNESS_EXAMPLE_BIN",
+    "HARNESS_EXAMPLE_PATHS",
+    { "key": "HARNESS_EXAMPLE_MODE", "values": ["fail", "report"] }
+  ]
 }

@@ -1,7 +1,7 @@
 {
   "name": "@osfactory/har-plugin",
-  "version": "0.1.0",
-  "description": "Boilerplate for authoring HAR verification plugins — installable via path, npm, or git",
+  "version": "0.2.0",
+  "description": "Template for HAR verification plugins: installable from a path, npm or git",
   "license": "MIT",
   "type": "module",
   "keywords": [
@@ -30,7 +30,7 @@
     "docs/**/*"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "check-manifest": "node scripts/check-manifest.mjs",

@@ -1,0 +1,56 @@
+# HAR's plugin-ready pipeline on this plugin: the same four stations every bundled
+# HAR plugin passes (static checks, install, every sample case in a real slot, and
+# har env verify passing and failing with it). Keep it when you make your own plugin
+# from this template; add your tool's install step.
+
+name: plugin-ready
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      har-ref:
+        description: HAR branch, tag or commit to check against
+        default: main
+
+jobs:
+  plugin-ready:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: plugin
+      - uses: actions/checkout@v4
+        with:
+          repository: os-factory/har
+          ref: ${{ inputs.har-ref || 'main' }}
+          path: har
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build HAR
+        working-directory: har
+        run: |
+          npm ci
+          npm run build
+      # The tool your stage runs. jq is already on GitHub's Ubuntu runners.
+      - name: Install the plugin's tool
+        run: jq --version
+      - name: Git identity for the fixture repos
+        run: |
+          git config --global user.name "har-ci"
+          git config --global user.email "har-ci@users.noreply.github.com"
+      - name: Manifest
+        run: node plugin/scripts/check-manifest.mjs
+      - name: plugin-ready
+        run: har/scripts/plugin-ready.sh --path "$GITHUB_WORKSPACE/plugin"
+      - name: Upload plugin-ready logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-ready
+          path: har/.har/artifacts/plugin-ready/
+          include-hidden-files: true

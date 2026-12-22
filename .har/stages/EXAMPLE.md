@@ -1,28 +1,48 @@
-# Example plugin — adaptation guide
+# example-check: adaptation guide
 
-This file is copied into target repos as `.har/stages/EXAMPLE.md` when someone
-runs `har env add-plugin` against this package. Rewrite it for your plugin.
+HAR copied this file into `.har/stages/EXAMPLE.md` when you ran
+`har env add-plugin` for this plugin. Plugin authors: rewrite it for your own
+check. It is what an agent reads to adapt your stage to a repo.
 
-## What this stage does
+## What the stage checks
 
-`example-check` is a placeholder. Replace `.har/stages/example-check.sh` with a
-real check (framework CLI, scanner, domain script). Keep the HAR stage contract:
+`example-check` passes when every JSON file in the agent's work dir parses with
+[jq](https://jqlang.org/). It checks tracked and new files, and skips what
+`.gitignore` ignores. A file that does not parse fails the stage and is named
+in the result.
 
-- **stdout** — one JSON result object
-- **stderr** — progress logs
-- **exit code** — `0` pass, non-zero fail
-- **artifacts** — under `.har/artifacts/example-check/` in the **main** checkout
+Run it in a slot:
 
-## Env and ports
+```bash
+har env launch 1
+har env run-stage 1 example-check
+```
 
-The stage sources `.env.agent.<id>` and `agent-slot.sh`. Prefer variables from the
-slot env (`BASE_URL`, API ports, toolchain paths) over hardcoding.
+`har env verify 1` runs it too: the stage is on the `quick` tier.
 
-## Tuning
+## Evidence
 
-Document env vars, config files, and allowlists your users will need after install.
+- stdout: one JSON result (`status`, `files_checked`, `invalid_count`, `invalid`)
+- `.har/artifacts/example-check/report.json`: the same result
+- `.har/artifacts/example-check/jq.log`: jq's parse errors
 
-## Related
+## Settings
 
-- Authoring guide (this package): [docs/AUTHORING.md](https://github.com/os-factory/har-plugin/blob/main/docs/AUTHORING.md)
-- HAR plugins guide: https://harproject.dev/docs/guides/plugins/
+Set these in `.har/harness.env`. The plugin declares them in its manifest's
+`settings`, so `har env launch` accepts them.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `HARNESS_EXAMPLE_BIN` | `jq` | The jq to run |
+| `HARNESS_EXAMPLE_PATHS` | `.` | Folders to check, space-separated |
+| `HARNESS_EXAMPLE_MODE` | `fail` | `report` lists the bad files without failing the stage |
+
+## When jq is missing
+
+The stage stops with status `error` and says how to install jq (`brew install jq`,
+`apt-get install jq`), or set `HARNESS_EXAMPLE_BIN` to its path.
+
+## CI (optional)
+
+`har env add-plugin <spec> --with-ci` also copies `.github/workflows/example.yml`,
+which runs the same check in GitHub Actions. It is the team's own CI, not a stage.
